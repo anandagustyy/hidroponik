@@ -97,10 +97,10 @@ history_url = f"https://hidroponik-4c359-default-rtdb.asia-southeast1.firebaseda
 http_headers = {"Cache-Control": "no-cache"}
 
 # ==============================================================================
-# MODE SIMULASI PRESENTASI (KONDISI 5: pH = 0, PPM = 1350)
+# MODE SIMULASI PRESENTASI (KONDISI pH 1: pH = 1.85, PPM = 0)
 # ==============================================================================
-ph = 0.0
-ppm = 1350
+ph = 1.85
+ppm = 0
 
 # # KODE ASLI REAL-TIME FIREBASE (Aktifkan kembali setelah pengambilan screenshot selesai)
 # try:

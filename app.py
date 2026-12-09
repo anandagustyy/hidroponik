@@ -96,37 +96,64 @@ url = f"https://hidroponik-4c359-default-rtdb.asia-southeast1.firebasedatabase.a
 history_url = f"https://hidroponik-4c359-default-rtdb.asia-southeast1.firebasedatabase.app/history.json?t={timestamp_param}"
 http_headers = {"Cache-Control": "no-cache"}
 
-# AMBIL DATA REAL-TIME
-try:
-    data = requests.get(url, headers=http_headers, timeout=5).json()
-    if isinstance(data, dict):
-        ph = float(data.get("ph", 0.0))
-        ppm = int(data.get("ppm", 0))
-    else:
-        ph, ppm = 0.0, 0
-except Exception:
-    ph, ppm = 0.0, 0
+# ==============================================================================
+# MODE SIMULASI PRESENTASI (KONDISI 1: pH = 0, PPM = 150)
+# ==============================================================================
+ph = 0.0
+ppm = 150
+
+# # KODE ASLI REAL-TIME FIREBASE (Aktifkan kembali setelah pengambilan screenshot selesai)
+# try:
+#     data = requests.get(url, headers=http_headers, timeout=5).json()
+#     if isinstance(data, dict):
+#         ph = float(data.get("ph", 0.0))
+#         ppm = int(data.get("ppm", 0))
+#     else:
+#         ph, ppm = 0.0, 0
+# except Exception:
+#     ph, ppm = 0.0, 0
+# ==============================================================================
+
+# LOGIKA 5 LEVEL & STATUS pH
+if ph < 3.00:
+    ph_level, ph_color, ph_status = 1, "#FF0000", "Terlalu Asam"
+elif ph < 5.50:
+    ph_level, ph_color, ph_status = 2, "#FFA500", "Asam"
+elif ph <= 6.50:
+    ph_level, ph_color, ph_status = 3, "#00FF00", "Ideal"
+elif ph <= 8.50:
+    ph_level, ph_color, ph_status = 4, "#00FFFF", "Basa"
+else:
+    ph_level, ph_color, ph_status = 5, "#0000FF", "Terlalu Basa"
+
+# LOGIKA 5 LEVEL & STATUS PPM
+if ppm <= 200:
+    ppm_level, ppm_color, ppm_status = 1, "#FF0000", "Sangat Kekurangan Nutrisi"
+elif ppm < 560:
+    ppm_level, ppm_color, ppm_status = 2, "#FFA500", "Kekurangan Nutrisi"
+elif ppm <= 1000:
+    ppm_level, ppm_color, ppm_status = 3, "#00FF00", "Ideal"
+elif ppm <= 1300:
+    ppm_level, ppm_color, ppm_status = 4, "#00FFFF", "Nutrisi Berlebih"
+else:
+    ppm_level, ppm_color, ppm_status = 5, "#0000FF", "Nutrisi Terlalu Banyak"
 
 # ALARM BATAS AMBANG (pH: 5.50 - 6.50 | PPM: 560 - 1000)
 ph_is_abnormal = (ph < 5.50 or ph > 6.50)
 ppm_is_abnormal = (ppm < 560 or ppm > 1000)
 
 alert_messages = []
-if ph < 5.50:
-    alert_messages.append(f"pH Terlalu Asam ({ph:.2f})")
-elif ph > 6.50:
-    alert_messages.append(f"pH Terlalu Basa ({ph:.2f})")
+if ph_is_abnormal:
+    alert_messages.append(f"pH {ph_status} ({ph:.2f})")
 
-if ppm < 560:
-    alert_messages.append(f"Nutrisi Kurang ({ppm} PPM)")
-elif ppm > 1000:
-    alert_messages.append(f"Nutrisi Berlebih ({ppm} PPM)")
+if ppm_is_abnormal:
+    alert_messages.append(f"{ppm_status} ({ppm} PPM)")
 
 # Banner Peringatan di Dashboard Web
 if alert_messages:
     st.error(f"PERINGATAN SISTEM: {' & '.join(alert_messages)}! Segera lakukan penyesuaian.")
 
-# Kirim Notif Telegram (Cooldown 10 menit)
+# Kirim Notif Telegram (Cooldown 10 menit - dinonaktifkan sementara selama simulasi screenshot)
 if "last_alert_time" not in st.session_state:
     st.session_state.last_alert_time = 0
 
@@ -141,31 +168,7 @@ if (ph_is_abnormal or ppm_is_abnormal) and (current_time - st.session_state.last
         f"• Keterangan: *{', '.join(alert_messages)}*\n\n"
         f"Waktu: {time.strftime('%Y-%m-%d %H:%M:%S')}"
     )
-    send_telegram_alert(tele_msg)
-
-# Logika Sinyal pH
-if 0 <= ph < 3.00:
-    ph_level, ph_color, ph_status = 1, "#FF0000", "Terlalu Asam"
-elif 3.01 <= ph < 5.49:
-    ph_level, ph_color, ph_status = 2, "#FFA500", "Asam"
-elif 5.50 <= ph <= 6.50:
-    ph_level, ph_color, ph_status = 3, "#00FF00", "Ideal"
-elif 6.51 <= ph <= 8.50:
-    ph_level, ph_color, ph_status = 4, "#00FFFF", "Basa"
-else:
-    ph_level, ph_color, ph_status = 5, "#0000FF", "Terlalu Basa"
-
-# Logika Sinyal PPM
-if 0 <= ppm <= 200:
-    ppm_level, ppm_color, ppm_status = 1, "#FF0000", "Nutrisi Sangat Rendah"
-elif 201 <= ppm < 560:
-    ppm_level, ppm_color, ppm_status = 2, "#FFA500", "Kekurangan Nutrisi"
-elif 560 <= ppm <= 1000:
-    ppm_level, ppm_color, ppm_status = 3, "#00FF00", "Ideal"
-elif 1001 <= ppm <= 1300:
-    ppm_level, ppm_color, ppm_status = 4, "#00FFFF", "Nutrisi Berlebih"
-else:
-    ppm_level, ppm_color, ppm_status = 5, "#0000FF", "Nutrisi Terlalu Banyak"
+    # send_telegram_alert(tele_msg)  # Uncomment saat mode live
 
 def render_signal(level, color):
     bars = []

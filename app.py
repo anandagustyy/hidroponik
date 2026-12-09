@@ -96,23 +96,16 @@ url = f"https://hidroponik-4c359-default-rtdb.asia-southeast1.firebasedatabase.a
 history_url = f"https://hidroponik-4c359-default-rtdb.asia-southeast1.firebasedatabase.app/history.json?t={timestamp_param}"
 http_headers = {"Cache-Control": "no-cache"}
 
-# ==============================================================================
-# MODE SIMULASI PRESENTASI (KONDISI pH 5: pH = 9.0, PPM = 0)
-# ==============================================================================
-ph = 9.0
-ppm = 0
-
-# # KODE ASLI REAL-TIME FIREBASE (Aktifkan kembali setelah pengambilan screenshot selesai)
-# try:
-#     data = requests.get(url, headers=http_headers, timeout=5).json()
-#     if isinstance(data, dict):
-#         ph = float(data.get("ph", 0.0))
-#         ppm = int(data.get("ppm", 0))
-#     else:
-#         ph, ppm = 0.0, 0
-# except Exception:
-#     ph, ppm = 0.0, 0
-# ==============================================================================
+# AMBIL DATA REAL-TIME
+try:
+    data = requests.get(url, headers=http_headers, timeout=5).json()
+    if isinstance(data, dict):
+        ph = float(data.get("ph", 0.0))
+        ppm = int(data.get("ppm", 0))
+    else:
+        ph, ppm = 0.0, 0
+except Exception:
+    ph, ppm = 0.0, 0
 
 # LOGIKA 5 LEVEL & STATUS pH
 if ph < 3.00:
@@ -153,7 +146,7 @@ if ppm_is_abnormal:
 if alert_messages:
     st.error(f"PERINGATAN SISTEM: {' & '.join(alert_messages)}! Segera lakukan penyesuaian.")
 
-# Kirim Notif Telegram (Cooldown 10 menit - dinonaktifkan sementara selama simulasi screenshot)
+# Kirim Notif Telegram (Cooldown 10 menit)
 if "last_alert_time" not in st.session_state:
     st.session_state.last_alert_time = 0
 
@@ -168,7 +161,7 @@ if (ph_is_abnormal or ppm_is_abnormal) and (current_time - st.session_state.last
         f"• Keterangan: *{', '.join(alert_messages)}*\n\n"
         f"Waktu: {time.strftime('%Y-%m-%d %H:%M:%S')}"
     )
-    # send_telegram_alert(tele_msg)  # Uncomment saat mode live
+    send_telegram_alert(tele_msg)
 
 def render_signal(level, color):
     bars = []
